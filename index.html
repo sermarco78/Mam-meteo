@@ -18,7 +18,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:4px
 .card{background:rgba(6,16,38,.34);text-shadow:0 1px 2px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px 16px;margin-bottom:12px}
 h2{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:10px}
 .mut{color:var(--mut)}
-.ib:disabled{opacity:.5}.nav>div{text-align:center}.td{display:block;margin:4px auto 0;background:rgba(255,255,255,.22);border:0;color:#fff;font:inherit;font-size:12px;font-weight:600;padding:3px 12px;border-radius:99px;cursor:pointer}
+.ib:disabled{opacity:.5}#td{width:auto;padding:0 14px;border-radius:99px;font-size:14px;font-weight:600}.nav>div{text-align:center}.td{display:block;margin:4px auto 0;background:rgba(255,255,255,.22);border:0;color:#fff;font:inherit;font-size:12px;font-weight:600;padding:3px 12px;border-radius:99px;cursor:pointer}
 .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .nav button{background:rgba(255,255,255,.16);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}.nav button:disabled{opacity:.3}
 .good{--c:var(--good)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}.none{--c:#c8d0dc}
@@ -60,7 +60,7 @@ foot{display:block;text-align:center;font-size:12px;color:var(--mut);padding:6px
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style></head><body>
 <div class="app">
-<header><button class="pb" id="pb"><b id="pn">Palermo</b><small id="up">Carico…</small></button><button class="ib" id="rf" aria-label="Aggiorna">↻</button></header>
+<header><button class="pb" id="pb"><b id="pn">Palermo</b><small id="up">Carico…</small></button><div style="display:flex;gap:8px"><button class="ib" id="td" data-today="1" hidden>Oggi</button><button class="ib" id="rf" aria-label="Aggiorna">↻</button></div></header>
 <div class="bn" id="bn" hidden></div>
 <main id="m"></main>
 <foot>Dati: Open-Meteo</foot>
@@ -125,7 +125,8 @@ function render(){
  // 1 bici
  const ev=W.map(w=>EV(sel,w,n)).filter(Boolean),V=verdict(ev),k=dates.indexOf(sel),pd=sel.split('-').map(Number),dow=new Date(pd[0],pd[1]-1,pd[2]).getDay();
  const lab=(k<2?['Oggi','Domani'][k]:DL[dow])+' · '+pd[2]+' '+MO[pd[1]-1],LB={good:'Via libera',warn:'Con cautela',bad:'Meglio evitare'};
- let h=`<section class="card"><h2>🚲 La tua bici</h2><div class="nav"><button data-nav="-1" aria-label="Giorno precedente" ${k<1?'disabled':''}>‹</button><div><b>${lab}</b>${k>0?'<button class="td" data-today="1">Torna a oggi</button>':''}</div><button data-nav="1" aria-label="Giorno successivo" ${k>=dates.length-1?'disabled':''}>›</button></div>`;
+ $('#td').hidden=k<1;
+ let h=`<section class="card"><h2>🚲 La tua bici</h2><div class="nav"><button data-nav="-1" aria-label="Giorno precedente" ${k<1?'disabled':''}>‹</button><b>${lab}</b><button data-nav="1" aria-label="Giorno successivo" ${k>=dates.length-1?'disabled':''}>›</button></div>`;
  h+=`<div class="hero ${V.lv}"><div class="hi">🚲</div><div><div class="ht">${V.t}</div><div class="hs">${V.s}</div></div></div>`;
  if(V.r!=null)h+=`<div class="meter"><i style="left:${cl(V.r,3,97)}%"></i></div>`;
  ev.forEach(e=>{h+=`<div class="trip ${e.pass?'dim':''}"><div class="th"><b>${e.w.l}</b><span>${e.w.a}–${e.w.b}</span><em class="pill ${e.pass?'none':e.lv}">${e.pass?'Già passata':LB[e.lv]}</em></div>`+(e.pass?'':`<div class="st"><div><b>${e.p}%</b><span>pioggia</span></div><div><b>${f1(e.mm)} mm</b><span>previsti</span></div><div><b>${Math.round(e.g)}</b><span>raffiche km/h</span></div></div><p class="tip">${e.tip}</p>`)+'</div>'});
